@@ -1,0 +1,60 @@
+name: banking-u2
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: banking_system
+      POSTGRES_USER: banking
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/Preparar.ps1 first}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      # ================ Durability applied here: data stored outside the container ================
+      - banking_data:/var/lib/postgresql
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U banking -d banking_system"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  external-service:
+    image: banking-u2-external-service:local
+    build:
+      context: .
+      args:
+        PROJECT: ExternalService
+    restart: unless-stopped
+  app:
+    image: banking-u2-app:local
+    build:
+      context: .
+      args:
+        PROJECT: BankingApp
+    ports:
+      - "127.0.0.1:${APP_PORT:-5080}:8080"
+    environment:
+      ConnectionStrings__Banking: Host=postgres;Database=banking_system;Username=banking;Password=${POSTGRES_PASSWORD}
+      ExternalServiceUrl: http://external-service:8080/
+      # ================ Authentication: every secret comes from .env ================
+      Auth__Jwt__SigningKey: ${JWT_SIGNING_KEY:?Run scripts/Preparar.ps1 first}
+      Auth__Jwt__Issuer: ${JWT_ISSUER:-http://localhost:5080}
+      Auth__Jwt__Audience: ${JWT_AUDIENCE:-banking-api}
+      Auth__Operators: ${BANK_OPERATORS:-}
+      Auth__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Auth__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      Auth__GitHub__ClientId: ${GITHUB_CLIENT_ID:-}
+      Auth__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET:-}
+      Auth__Auth0__Domain: ${AUTH0_DOMAIN:-}
+      Auth__Auth0__ClientId: ${AUTH0_CLIENT_ID:-}
+      Auth__Auth0__ClientSecret: ${AUTH0_CLIENT_SECRET:-}
+      Auth__Auth0__Audience: ${AUTH0_AUDIENCE:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      external-service:
+        condition: service_started
+    restart: unless-stopped
+volumes:
+  banking_data:
+    # A separate name keeps the data of previous activities untouched.
+    name: banking-u2-auth-data

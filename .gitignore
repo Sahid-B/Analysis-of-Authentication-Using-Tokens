@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.vs/
+# Secrets: only .env.example may be committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+TestResults/
+*.log
+
+# Local evidence and archives
+evidence/
+backups/*.tgz

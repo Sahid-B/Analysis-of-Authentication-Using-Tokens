@@ -1,0 +1,18 @@
+Estas pruebas crean clientes, cuentas y movimientos de demostracion.
+OK: Crear cliente
+OK: Editar y consultar cliente
+OK: Eliminacion logica
+OK: Concurrencia: exactamente un COMMIT
+OK: Concurrencia: un rechazo
+OK: Aislamiento: saldo origen 20
+OK: Consistencia: total conservado
+OK: Atomicidad: error no cambia saldos
+OK: Atomicidad: sin movimiento parcial
+OK: COMMIT y dos observadores
+OK: Proxy exige identificar operador
+OK: Circuit Breaker OPEN tras tres fallos
+OK: OPEN evita una llamada al proveedor
+OK: HALF-OPEN vuelve a OPEN si el proveedor sigue fallando
+OK: Recuperacion HALF-OPEN -> CLOSED
+OK: Historial registra HALF-OPEN
+PRUEBAS CORRECTAS. Movimiento para verificar durabilidad: 1276
